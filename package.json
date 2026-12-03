@@ -6,5 +6,13 @@
   "description": "Tech & Engineering Job Order Intake Builder — static app plus a Vercel serverless AI-analysis endpoint.",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.70.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  },
+  "scripts": {
+    "build:offline": "node build-offline.js",
+    "build:pdf": "node build-pdf.js",
+    "build": "node build-offline.js && node build-pdf.js"
   }
 }
