@@ -24,6 +24,28 @@ to the role that was picked.
 Every role renders 14–16 items and prints to a single page. The reference rail
 is not printed.
 
+## Offline copy
+
+`offline/tdc-job-order-checklist.html` is the whole app inlined into one
+self-contained file (~358 KB). Download it, double-click it, and it works with
+no internet — same roles, same checklist, same print output. The
+"⤓ Download offline copy" link on the page points at it.
+
+It is generated, never hand-edited:
+
+```
+node build-offline.js
+```
+
+A GitHub Action rebuilds and commits it on every push to `main` that touches
+the app, so it cannot drift from the hosted version.
+
+Because the offline copy runs from a `file://` URL with no network, the app
+must never `fetch`, use ES modules, a service worker, or a CDN asset. Tick
+state and the reference text use `localStorage`, which a few browsers refuse
+on `file://` — every call is wrapped in try/catch, so the worst case is that
+the downloaded copy forgets ticks between reloads rather than breaking.
+
 ## Running it
 
 There is no build step. Open `index.html` in a browser, or serve the folder:
@@ -44,6 +66,8 @@ For GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `/ (r
 | `roles-management.js` | Management Resources catalog (PTS) — 14 roles |
 | `roles-tech.js` | Tech & Engineering catalog (TTS) — 13 roles |
 | `roles-digital.js` | Digital & Marketing catalog (TTS) — 9 roles |
+| `build-offline.js` | Generates the single-file offline copy |
+| `offline/` | The generated offline copy (committed, served by Pages) |
 
 `api/analyze.js` and `vercel.json` are left over from the long-form app and are
 no longer referenced by the page.
