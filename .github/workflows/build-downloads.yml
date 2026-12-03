@@ -4,6 +4,8 @@
 # them next to index.html, which is where the download links point:
 #
 #   tdc-job-order-checklist.html  — the whole app as one self-contained file
+#   TDC-Job-Order-Checklist.zip   — that file plus launchers that open it in
+#                                   its own window; the one to send people
 #   TDC-Job-Order-Checklist.pdf   — one page per role, bookmarked
 #
 # Both have to be rebuilt whenever the app or a catalog changes, and nobody
@@ -24,7 +26,9 @@ on:
       - styles.css
       - "roles-*.js"
       - build-offline.js
+      - build-app.js
       - build-pdf.js
+      - "launcher/**"
       - merge-pdf.py
       - .github/workflows/build-downloads.yml
   workflow_dispatch:
@@ -60,6 +64,9 @@ jobs:
 
       - name: Build the single-file offline copy
         run: node build-offline.js
+
+      - name: Package the sendable app
+        run: node build-app.js
 
       - name: Build the PDF
         run: node build-pdf.js

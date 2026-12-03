@@ -30,6 +30,7 @@ Two copies live in `offline/`, both linked from the page itself:
 
 | File | What it is | Use it when |
 | --- | --- | --- |
+| `TDC-Job-Order-Checklist.zip` | the checklist plus a Windows and a macOS launcher (~94 KB) | you want to send it to someone — this is the one to share |
 | `TDC-Job-Order-Checklist.pdf` | 37 pages — contents plus one page per role, bookmarked by catalog (~1.2 MB) | you want to print it, email it, or your network blocks `.html` downloads |
 | `tdc-job-order-checklist.html` | the whole app inlined into one self-contained file (~359 KB) | you want the real interactive checklist with no internet |
 
@@ -37,12 +38,17 @@ The PDF carries the same content as the page — role explainer, coaching note,
 role questions, universal block — minus the two things that only make sense on
 screen: the reference rail and persisted ticks. The boxes print as boxes.
 
-Both are generated, never hand-edited:
+The zip's launchers open the page in a chrome-less window — no tabs, no
+address bar, its own taskbar icon — using the Edge or Chrome already on the
+machine. Nothing is installed, and if a launcher does not work the `.html`
+inside still opens normally in a browser.
+
+All three are generated, never hand-edited:
 
 ```
 npm install          # playwright, for the PDF render
 pip install pypdf    # for the PDF merge
-npm run build        # both; or npm run build:offline / build:pdf
+npm run build        # all three; or build:offline / build:app / build:pdf
 ```
 
 A GitHub Action rebuilds and commits them on every push to `main` that touches
@@ -75,6 +81,8 @@ For GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `/ (r
 | `roles-tech.js` | Tech & Engineering catalog (TTS) — 13 roles |
 | `roles-digital.js` | Digital & Marketing catalog (TTS) — 9 roles |
 | `build-offline.js` | Generates the single-file offline copy |
+| `build-app.js` | Packages that file with launchers into the sendable zip |
+| `launcher/` | The Windows and macOS launchers, and the README that ships in the zip |
 | `build-pdf.js` | Renders the PDF, one page per role |
 | `merge-pdf.py` | Merges the PDF and adds bookmarks |
 | `offline/` | The generated downloads (committed, served by Pages) |

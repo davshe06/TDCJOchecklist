@@ -12,7 +12,8 @@
   },
   "scripts": {
     "build:offline": "node build-offline.js",
+    "build:app": "node build-app.js",
     "build:pdf": "node build-pdf.js",
-    "build": "node build-offline.js && node build-pdf.js"
+    "build": "node build-offline.js && node build-app.js && node build-pdf.js"
   }
 }
