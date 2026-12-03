@@ -110,15 +110,34 @@ download links point:
 | File | Built by | What it is |
 | --- | --- | --- |
 | `tdc-job-order-checklist.html` | `build-offline.js` | the whole app as one self-contained file |
+| `TDC-Job-Order-Checklist.zip` | `build-app.js` | that file plus launchers — **the one to send people** |
 | `TDC-Job-Order-Checklist.pdf` | `build-pdf.js` + `merge-pdf.py` | one page per role, bookmarked by catalog |
 
 `npm run build` makes both. A GitHub Action
 (`.github/workflows/build-downloads.yml`) rebuilds and commits them on every
 push to `main` that touches the app, so they never drift.
 
-**The PDF exists because many corporate networks block downloading a raw
-`.html` file, silently.** Keep it working: it is the format that reaches reps
-whose IT blocks the HTML copy.
+**The downloads exist because many corporate networks block a raw `.html`
+download, silently.** The zip is the answer to that: zips pass where `.html`
+does not, and an `.exe` would be blocked harder still, which is why there is
+no packaged desktop build.
+
+**The zip's launchers open the page with `--app=`**, so it runs in a
+chrome-less window — no tabs, no address bar, its own taskbar icon — using
+the Edge or Chrome already installed. Nothing is installed by the zip.
+
+Two things in `build-app.js` are load-bearing and easy to undo by accident:
+
+- **The `.cmd` is converted to CRLF.** `cmd.exe` mis-parses LF-only batch
+  files, and it fails obscurely rather than cleanly.
+- **Staged files are pinned to a fixed mtime before zipping.** A zip records
+  each entry's timestamp, so without this the archive differs on every build
+  and CI re-commits it on every run.
+
+The Windows launcher finds a browser with sequential `if exist`, not a `for`
+list: `%ProgramFiles(x86)%` contains parentheses, which break a parenthesised
+for-block in `cmd.exe` silently. Both launchers fall back to opening the page
+normally when no Edge or Chrome is found.
 
 The HTML builder parses `index.html` for its asset list rather than
 hard-coding one, so adding a catalog stays a one-line change to the shell. It

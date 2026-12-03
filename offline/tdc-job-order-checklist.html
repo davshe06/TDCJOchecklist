@@ -5194,6 +5194,7 @@ const REF_KEY   = "tdc-jo-checklist-reference";
    block downloading a raw .html file, and silently — the PDF always works. */
 const OFFLINE_FILE = "offline/tdc-job-order-checklist.html";
 const PDF_FILE     = "offline/TDC-Job-Order-Checklist.pdf";
+const APP_FILE     = "offline/TDC-Job-Order-Checklist.zip";
 
 const BUSINESSES = [
   { id: "pts", label: "PTS", title: "Project & Talent Solutions" },
@@ -5537,6 +5538,12 @@ function renderRolePicker() {
 function downloadLink() {
   if (window.TDC_OFFLINE) return null;
   const wrap = el("span", "download-links");
+
+  const app = el("a", "download-link", "⤓ App");
+  app.href = APP_FILE;
+  app.setAttribute("download", "");
+  app.title = "A zip with the checklist and a launcher that opens it in its own window — no browser tabs, nothing installed";
+  wrap.appendChild(app);
 
   const pdf = el("a", "download-link", "⤓ PDF");
   pdf.href = PDF_FILE;
