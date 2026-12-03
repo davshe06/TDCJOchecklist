@@ -15,6 +15,9 @@ const STORE_KEY = "tdc-jo-checklist-ticks";
 const THEME_KEY = "tdc-jo-checklist-theme";
 const REF_KEY   = "tdc-jo-checklist-reference";
 
+/* Built by build-offline.js and committed, so it is served next to index.html. */
+const OFFLINE_FILE = "offline/tdc-job-order-checklist.html";
+
 const BUSINESSES = [
   { id: "pts", label: "PTS", title: "Project & Talent Solutions" },
   { id: "tts", label: "TTS", title: "Technology & Transformation Solutions" }
@@ -340,7 +343,27 @@ function renderRolePicker() {
     grid.appendChild(card);
   });
   wrap.appendChild(grid);
+
+  const dl = downloadLink();
+  if (dl) {
+    const foot = el("div", "picker-foot");
+    foot.appendChild(dl);
+    wrap.appendChild(foot);
+  }
   return wrap;
+}
+
+/* "Download offline copy" — a link to the single-file build, for reps who
+   work somewhere without reliable internet. Omitted from the offline copy
+   itself: build-offline.js sets window.TDC_OFFLINE, and a saved file has no
+   offline/ directory beside it for the link to point at. */
+function downloadLink() {
+  if (window.TDC_OFFLINE) return null;
+  const a = el("a", "download-link", "⤓ Download offline copy");
+  a.href = OFFLINE_FILE;
+  a.setAttribute("download", "");
+  a.title = "One file that works with no internet — save it and open it any time";
+  return a;
 }
 
 function renderChecklist() {
@@ -379,6 +402,8 @@ function renderChecklist() {
   print.addEventListener("click", () => window.print());
   foot.appendChild(reset);
   foot.appendChild(print);
+  const dl = downloadLink();
+  if (dl) foot.appendChild(dl);
   wrap.appendChild(foot);
 
   return wrap;
