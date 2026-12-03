@@ -24,21 +24,29 @@ to the role that was picked.
 Every role renders 14–16 items and prints to a single page. The reference rail
 is not printed.
 
-## Offline copy
+## Downloads
 
-`offline/tdc-job-order-checklist.html` is the whole app inlined into one
-self-contained file (~358 KB). Download it, double-click it, and it works with
-no internet — same roles, same checklist, same print output. The
-"⤓ Download offline copy" link on the page points at it.
+Two copies live in `offline/`, both linked from the page itself:
 
-It is generated, never hand-edited:
+| File | What it is | Use it when |
+| --- | --- | --- |
+| `TDC-Job-Order-Checklist.pdf` | 37 pages — contents plus one page per role, bookmarked by catalog (~1.2 MB) | you want to print it, email it, or your network blocks `.html` downloads |
+| `tdc-job-order-checklist.html` | the whole app inlined into one self-contained file (~359 KB) | you want the real interactive checklist with no internet |
+
+The PDF carries the same content as the page — role explainer, coaching note,
+role questions, universal block — minus the two things that only make sense on
+screen: the reference rail and persisted ticks. The boxes print as boxes.
+
+Both are generated, never hand-edited:
 
 ```
-node build-offline.js
+npm install          # playwright, for the PDF render
+pip install pypdf    # for the PDF merge
+npm run build        # both; or npm run build:offline / build:pdf
 ```
 
-A GitHub Action rebuilds and commits it on every push to `main` that touches
-the app, so it cannot drift from the hosted version.
+A GitHub Action rebuilds and commits them on every push to `main` that touches
+the app, so they cannot drift from the hosted version.
 
 Because the offline copy runs from a `file://` URL with no network, the app
 must never `fetch`, use ES modules, a service worker, or a CDN asset. Tick
@@ -67,7 +75,9 @@ For GitHub Pages: Settings → Pages → Deploy from a branch → `main` / `/ (r
 | `roles-tech.js` | Tech & Engineering catalog (TTS) — 13 roles |
 | `roles-digital.js` | Digital & Marketing catalog (TTS) — 9 roles |
 | `build-offline.js` | Generates the single-file offline copy |
-| `offline/` | The generated offline copy (committed, served by Pages) |
+| `build-pdf.js` | Renders the PDF, one page per role |
+| `merge-pdf.py` | Merges the PDF and adds bookmarks |
+| `offline/` | The generated downloads (committed, served by Pages) |
 
 `api/analyze.js` and `vercel.json` are left over from the long-form app and are
 no longer referenced by the page.

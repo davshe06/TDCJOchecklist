@@ -15,8 +15,8 @@ A **reference rail** on the right holds the job description or prior notes the
 rep pastes in, so they can read them beside the checklist. It is reference
 material only — see below.
 
-There is also a **downloadable single-file copy** for reps without reliable
-internet — see the offline-copy note under Conventions.
+There are also **downloadable copies** — a single-file HTML and a printable
+PDF — for reps without reliable internet. See the note under Conventions.
 
 This repo was forked from [RHJOForm](https://github.com/davshe06/RHJOForm)
 (the full long-form intake app). The role catalogs are inherited wholesale;
@@ -103,20 +103,47 @@ re-render mid-keystroke drops the caret. `renderReference()`'s input handler
 saves and returns; it never calls `render()`. The parent app hit this exact
 bug, which is why its notes rail carries the same warning.
 
-**The offline copy is generated, never edited.**
-`offline/tdc-job-order-checklist.html` is a single self-contained file built
-by `build-offline.js`, committed so Pages serves it next to `index.html` —
-that path is what the "Download offline copy" link points at. A GitHub Action
-(`.github/workflows/build-offline.yml`) rebuilds and commits it on every push
-to `main` that touches the app, so it never drifts; run `node build-offline.js`
-yourself if you want to see the change before pushing.
+**The downloads are generated, never edited.** Two files in `offline/`,
+both committed so Pages serves them next to `index.html`, which is where the
+download links point:
 
-The builder parses `index.html` for its asset list rather than hard-coding
-one, so adding a catalog stays a one-line change to the shell. It exits
-non-zero if a referenced file is missing, or if an asset contains a literal
-`</script>` or `</style>` that cannot be inlined.
+| File | Built by | What it is |
+| --- | --- | --- |
+| `tdc-job-order-checklist.html` | `build-offline.js` | the whole app as one self-contained file |
+| `TDC-Job-Order-Checklist.pdf` | `build-pdf.js` + `merge-pdf.py` | one page per role, bookmarked by catalog |
 
-`build-offline.js` is ESM — `package.json` sets `"type": "module"`.
+`npm run build` makes both. A GitHub Action
+(`.github/workflows/build-downloads.yml`) rebuilds and commits them on every
+push to `main` that touches the app, so they never drift.
+
+**The PDF exists because many corporate networks block downloading a raw
+`.html` file, silently.** Keep it working: it is the format that reaches reps
+whose IT blocks the HTML copy.
+
+The HTML builder parses `index.html` for its asset list rather than
+hard-coding one, so adding a catalog stays a one-line change to the shell. It
+exits non-zero if a referenced file is missing, or if an asset contains a
+literal `</script>` or `</style>` that cannot be inlined.
+
+The PDF builder renders every role through the app's own `@media print`
+rules — so the print stylesheet is the PDF's layout, and breaking one breaks
+the other. It renders all roles in **one** print pass: rendering them
+separately embeds a font subset per page and quadruples the file (4.9 MB vs
+1.2 MB), which matters because this gets emailed. `merge-pdf.py` fails loudly
+if the rendered page count stops matching the role count, since that means a
+sheet no longer fits one page and every bookmark after it would point at the
+wrong page.
+
+Both builders are ESM — `package.json` sets `"type": "module"`.
+
+**Build tooling has dependencies; the app still has none.** `playwright` is a
+devDependency and `merge-pdf.py` needs `pypdf`. Nothing ships to the browser:
+`index.html` still loads plain files, and the offline copy is still inert HTML.
+
+The committed PDF is ~1.2 MB of binary that git cannot delta-compress, so each
+rebuild adds roughly that to history. Fine at this repo's rate of change; if it
+ever becomes a problem, attach it to a release
+(`/releases/latest/download/...` is a stable URL) instead of committing it.
 
 **Nothing in the app may fetch at runtime.** No `fetch`, no ES modules, no
 service worker, no CDN asset: the offline copy is a `file://` page with no

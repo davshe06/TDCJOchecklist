@@ -15,8 +15,11 @@ const STORE_KEY = "tdc-jo-checklist-ticks";
 const THEME_KEY = "tdc-jo-checklist-theme";
 const REF_KEY   = "tdc-jo-checklist-reference";
 
-/* Built by build-offline.js and committed, so it is served next to index.html. */
+/* Built by build-offline.js / build-pdf.js and committed, so Pages serves
+   them next to index.html. The PDF is listed first: many corporate networks
+   block downloading a raw .html file, and silently — the PDF always works. */
 const OFFLINE_FILE = "offline/tdc-job-order-checklist.html";
+const PDF_FILE     = "offline/TDC-Job-Order-Checklist.pdf";
 
 const BUSINESSES = [
   { id: "pts", label: "PTS", title: "Project & Talent Solutions" },
@@ -359,11 +362,21 @@ function renderRolePicker() {
    offline/ directory beside it for the link to point at. */
 function downloadLink() {
   if (window.TDC_OFFLINE) return null;
-  const a = el("a", "download-link", "⤓ Download offline copy");
-  a.href = OFFLINE_FILE;
-  a.setAttribute("download", "");
-  a.title = "One file that works with no internet — save it and open it any time";
-  return a;
+  const wrap = el("span", "download-links");
+
+  const pdf = el("a", "download-link", "⤓ PDF");
+  pdf.href = PDF_FILE;
+  pdf.setAttribute("download", "");
+  pdf.title = "Every role, one page each, with bookmarks — print it or keep it on your phone";
+  wrap.appendChild(pdf);
+
+  const html = el("a", "download-link", "⤓ Offline page");
+  html.href = OFFLINE_FILE;
+  html.setAttribute("download", "");
+  html.title = "The whole checklist as one file that works with no internet";
+  wrap.appendChild(html);
+
+  return wrap;
 }
 
 function renderChecklist() {

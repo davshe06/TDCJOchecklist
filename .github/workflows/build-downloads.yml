@@ -1,0 +1,77 @@
+# Keeps the downloadable copies in step with the source files.
+#
+# Two artifacts live in offline/ and are committed so GitHub Pages serves
+# them next to index.html, which is where the download links point:
+#
+#   tdc-job-order-checklist.html  — the whole app as one self-contained file
+#   TDC-Job-Order-Checklist.pdf   — one page per role, bookmarked
+#
+# Both have to be rebuilt whenever the app or a catalog changes, and nobody
+# should have to remember to do it.
+#
+# Commits made with GITHUB_TOKEN do not trigger workflows, so this cannot
+# loop. Each builder rewrites its file only when the content actually
+# changes, and the commit step is skipped when git reports nothing staged.
+
+name: Build downloads
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - app.js
+      - styles.css
+      - "roles-*.js"
+      - build-offline.js
+      - build-pdf.js
+      - merge-pdf.py
+      - .github/workflows/build-downloads.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-downloads
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # No package-lock.json in this repo, so no npm cache here: setup-node's
+      # cache: npm requires a lockfile and fails the job without one.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tooling
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          python3 -m pip install --quiet pypdf
+
+      - name: Build the single-file offline copy
+        run: node build-offline.js
+
+      - name: Build the PDF
+        run: node build-pdf.js
+
+      - name: Commit what changed
+        run: |
+          if git diff --quiet -- offline/; then
+            echo "Downloads already up to date — nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline/
+          git commit -m "Rebuild downloads for ${GITHUB_SHA::7}"
+          git push
